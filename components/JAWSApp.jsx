@@ -157,6 +157,12 @@ export default function JAWSApp() {
 
   // Publish current route to shared storage — all users of this artifact can load it
   const publishRoute = async () => {
+    const code = window.prompt("Enter dispatch passcode to publish:");
+    if (code === null) return; // cancelled
+    if (code !== "0088") {
+      window.alert("Incorrect passcode — route not published.");
+      return;
+    }
     if (!stops.length) return;
     setPublishStatus("publishing");
     try {
