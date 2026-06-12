@@ -360,6 +360,8 @@ export default function JAWSApp() {
     "4758 bonaire cay, destin, fl 32541":                               {lat:30.382809,lng:-86.401845},
     "238 kono way, destin, fl 32541":                                   {lat:30.387954,lng:-86.418911},
     "66 tarpon, destin, fl 32541":                                      {lat:30.382738,lng:-86.417153},
+    "25 gulf shore dr santa rosa beach fl 32459":                       {lat:30.332632, lng:-86.175929},
+    "25 gulf shore dr, santa rosa beach, fl 32459":                     {lat:30.332632, lng:-86.175929},
     // Short-key aliases — match exactly what the spreadsheet sends after addrKey() normalization
     "1987 scenic a1 & a4":                                              {lat:30.37750, lng:-86.38111},
     "1987 scenic a1 & a4 miramar beach fl 32550":                       {lat:30.37750, lng:-86.38111},
