@@ -504,11 +504,13 @@ export default function JAWSApp() {
 
   const parseExcel = (file) => {
     const reader = new FileReader();
+    reader.onerror = () => window.alert("Could not read that file. Try saving it again as .xlsx or .csv and re-upload.");
     reader.onload = (e) => {
+      try {
       const wb = XLSX.read(e.target.result, { type: "binary" });
       const ws = wb.Sheets[wb.SheetNames[0]];
-      const rows = XLSX.utils.sheet_to_json(ws, { header: 1 });
-      if (!rows.length) return;
+      const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+      if (!rows.length) { window.alert("That file looks empty — no rows found on the first sheet."); return; }
 
       const firstRow = rows[0].map(h => String(h || "").toLowerCase().trim());
       const hasHeader = firstRow.some(h =>
@@ -564,8 +566,13 @@ export default function JAWSApp() {
         })
         .filter(s => s.address);
 
+      if (!parsed.length) { window.alert("No addresses found in that file. Check that the address column isn't empty."); return; }
       setStops(parsed);
       setDriverIdx(0);
+      } catch (err) {
+        console.error("Upload parse error:", err);
+        window.alert("Upload failed: " + (err?.message || "unknown error") + ". Try saving the file again as .xlsx or .csv.");
+      }
     };
     reader.readAsBinaryString(file);
   };
@@ -860,7 +867,15 @@ export default function JAWSApp() {
 
   const SetupTab = () => (
     <div style={{ padding: "16px 14px" }}>
-      <label htmlFor="xlsx-input" style={{
+      <label htmlFor="xlsx-input"
+        onDragOver={e => { e.preventDefault(); e.stopPropagation(); }}
+        onDragEnter={e => { e.preventDefault(); e.stopPropagation(); }}
+        onDrop={e => {
+          e.preventDefault(); e.stopPropagation();
+          const f = e.dataTransfer?.files?.[0];
+          if (f) parseExcel(f);
+        }}
+        style={{
           display: "block",
           ...card({ borderStyle: "dashed", borderWidth: 2, borderColor: C.amberBorder,
             background: C.amberBg, textAlign: "center", cursor: "pointer", padding: "28px 20px" }),
@@ -1939,7 +1954,7 @@ export default function JAWSApp() {
   return (
     <div style={{ background: C.bg, minHeight: "100vh", color: C.text, fontFamily: FONTS.sans, maxWidth: 600, margin: "0 auto", paddingBottom: 40 }}>
       <input ref={photoRef} type="file" accept="image/*" style={{ display: "none" }} onChange={handlePhoto} />
-      <input id="xlsx-input" ref={xlsxRef} type="file" accept=".xlsx,.xls,.csv" style={{ display: "none" }} onChange={e => e.target.files[0] && parseExcel(e.target.files[0])} />
+      <input id="xlsx-input" ref={xlsxRef} type="file" accept=".xlsx,.xls,.csv" style={{ display: "none" }} onChange={e => { const f = e.target.files[0]; if (f) parseExcel(f); e.target.value = ""; }} />
 
       {/* HEADER */}
       <div style={{
